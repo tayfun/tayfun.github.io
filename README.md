@@ -96,7 +96,7 @@ tags: [tweets]
 
 <div class="tweet-body">
 <p class="tweet-text">…</p>
-<div class="tweet-media"><a class="tweet-media__item" href="…" target="_blank" rel="noopener"><img loading="lazy" src="…" alt=""></a></div>
+<div class="tweet-media"><div class="tweet-media__item"><img loading="lazy" src="…" alt=""></div></div>
 </div>
 ```
 
