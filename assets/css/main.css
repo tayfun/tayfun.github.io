@@ -15,6 +15,7 @@
   --c-border-strong: #d1d5db;
   --c-text: #1f2328;
   --c-text-muted: #57606a;
+  --c-matrix: #008f11; /* darker Matrix green: legible on a light header */
   --c-text-subtle: #6e7781;
   --c-accent: #0e8ea0;
   --c-accent-strong: #0a6f7d;
@@ -66,6 +67,7 @@
     --c-border-strong: #424a53;
     --c-text: #e6edf3;
     --c-text-muted: #9da7b3;
+    --c-matrix: #00ff41;
     --c-text-subtle: #7d8590;
     --c-accent: #4ec3d4;
     --c-accent-strong: #79d4e1;
@@ -90,6 +92,7 @@
   --c-border-strong: #424a53;
   --c-text: #e6edf3;
   --c-text-muted: #9da7b3;
+  --c-matrix: #00ff41;
   --c-text-subtle: #7d8590;
   --c-accent: #4ec3d4;
   --c-accent-strong: #79d4e1;
@@ -320,6 +323,16 @@ abbr { border-bottom: 1px dotted var(--c-text-subtle); cursor: help; }
   content: "_";
   color: var(--c-accent);
   animation: tagline-cursor-blink 1.2s ease-in-out infinite;
+}
+/* Japanese line under the tagline, in Matrix green. It adds a third row
+   to the brand text, so the header grows by this line's height. */
+.site-header__tagline-ja {
+  color: var(--c-matrix);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.5;
 }
 @keyframes tagline-cursor-blink {
   0%, 50% { opacity: 1; }

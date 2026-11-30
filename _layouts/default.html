@@ -36,6 +36,9 @@
           {%- if site.tagline %}
           <span class="site-header__tagline">{{ site.tagline | escape }}</span>
           {%- endif %}
+          {%- if site.tagline_ja %}
+          <span class="site-header__tagline-ja" lang="ja">{{ site.tagline_ja | escape }}</span>
+          {%- endif %}
         </span>
       </a>
       <nav class="site-nav" aria-label="Primary">
