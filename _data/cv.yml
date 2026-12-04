@@ -159,21 +159,6 @@ side_projects:
     url: /konstantinopolis/
     blurb: >-
       A tour of the Queen of Cities and its landmarks in 3D.
-  - icon: "🕌"
-    title: Istanbul Landmarks
-    url: /istanbul/
-    blurb: >-
-      A 3D sketch of Istanbul's best-known landmarks.
-  - icon: "🏎️"
-    title: Istanbul Kart
-    url: /istanbul-kart/
-    blurb: >-
-      A kart race around the Golden Horn.
-  - icon: "🐈"
-    title: Kedi Run
-    url: /kedi-run/
-    blurb: >-
-      Leap, slide and dash through İstanbul as Tekir, the city's fastest street cat.
 hobbies:
   - icon: "🚲"
     title: Biking
