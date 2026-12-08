@@ -31,7 +31,7 @@ skills:
   - label: Frameworks
     items: "React, Next.js, Django, FastAPI"
   - label: Tools
-    items: "Git, vim, PostgreSQL, MySQL, Docker, Kubernetes, Terraform, AWS, CI/CD"
+    items: "Git, vim, PostgreSQL, MySQL, Docker, Terraform, AWS, CI/CD"
 
 # Most recent position first. Only the current role is shown on the home
 # page; the full list is rendered on cv.html.

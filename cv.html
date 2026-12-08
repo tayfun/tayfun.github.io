@@ -197,14 +197,14 @@ li {
    .github/workflows/jekyll.yml), so these rules define the PDF layout. */
 @page {
   size: A4;
-  margin: 14mm 15mm;
+  margin: 12mm 14mm;
 }
 
 @media print {
   body {
     background-color: #fff;
     width: auto;
-    font-size: 10pt;
+    font-size: 9.5pt;
   }
 
   #wrap {
@@ -217,8 +217,18 @@ li {
     display: none;
   }
 
-  #info-table tr {
+  /* A role may continue on the next page (keeping whole roles together left
+     large gaps at the page ends), but a bullet is never split. */
+  #info-table li {
     break-inside: avoid;
+  }
+
+  #intro .name {
+    font-size: 3em;
+  }
+
+  #objective {
+    margin: 1em auto;
   }
 
   #info-table tr:has(.info-section-title) {
@@ -390,7 +400,7 @@ li {
     </tr>
     <tr>
         <td data-label="Stack">Stack</td>
-        <td class="info-section-answer">Django, FastAPI, React, Next.js, PostgreSQL, Redis, Docker, Kubernetes, Terraform, AWS, Cloudflare, CI/CD</td>
+        <td class="info-section-answer">Django, FastAPI, React, Next.js, PostgreSQL, Redis, Docker, Terraform, AWS, Cloudflare, CI/CD</td>
     </tr>
     <tr>
         <td><hr class="info-section-hr"></td>
@@ -401,10 +411,19 @@ li {
 	<td class="info-section-answer"><b>Solo Founder</b>, <a href="https://stockandlist.com/" target="_blank" rel="noopener">Stock &amp; List</a>, London, UK<br>
           <ul>
             <li>
-	      Webapp and <a href="https://chromewebstore.google.com/detail/stock-list/mhfadgpfbjlfhjhhgagcnogcllpggijo" target="_blank" rel="noopener">Chrome Extension</a> for resellers that makes listing items on eBay and Vinted a breeze; designed, built and launched solo in one week, now live with early users
+	      Webapp and <a href="https://chromewebstore.google.com/detail/stock-list/mhfadgpfbjlfhjhhgagcnogcllpggijo" target="_blank" rel="noopener">Chrome Extension</a> for resellers that makes listing items on eBay and Vinted a breeze; designed, built and launched solo in one week, now live with 10 users and over 1,000 items listed
             </li>
             <li>
-	      Tech used: Next.js, Cloudflare (Workers, R2, Durable Objects), Anthropic API for image recognition, Chrome Extension for automatic form filling.
+	      Listing details from photos: Claude returns structured output against a JSON schema, which is validated (including ISBN check digits) and reviewed by the seller before anything is saved. Prompt caching and low reasoning effort keep cost and latency down; rate limits and overload are retried after a pause; latency and token usage are traced in Sentry
+            </li>
+            <li>
+	      One Durable Object per user with its own SQLite database, called over Workers RPC: per-user data is isolated and strongly consistent with no tenancy filtering, and it scales out by user
+            </li>
+            <li>
+	      Marketplace forms re-render while being filled and wipe earlier values, so the extension reads every field back once the page settles, refills what was lost and flags to the seller anything it could not set or had to guess
+            </li>
+            <li>
+	      Tech used: TypeScript, React (Vite), Hono on Cloudflare Workers, R2, Durable Objects, Anthropic API for image recognition, Chrome Extension for automatic form filling.
             </li>
           </ul>
         </td>
@@ -420,7 +439,10 @@ li {
 	      <a href="https://play.google.com/store/apps/details?id=com.walknicely.app" target="_blank" rel="noopener">Android app</a> with 3D map and context based city guide for travellers; designed, built and released solo on Google Play
             </li>
             <li>
-        Tech used: Kotlin, Firebase, Gemini for web search tool use and context based information
+	      Prototyped a "what's on in this city" backend: a FastAPI service that searches the web, crawls event pages (Firecrawl), embeds them in pgvector and answers with Gemini through LangChain
+            </li>
+            <li>
+        Tech used: Kotlin, Firebase, Gemini for web search tool use and context based information, Next.js for the landing page
             </li>
           </ul>
         </td>
@@ -430,10 +452,16 @@ li {
 	<td class="info-section-answer"><b>Senior Software Engineer</b>, <a href="https://oaknorth.co.uk/" target="_blank" rel="noopener">OakNorth Bank</a>, London, UK<br>
           <ul>
             <li>
-              Full stack engineer working on buy-to-let mortgages and SME funding
+              Full stack engineer on buy-to-let mortgages and SME lending: thousands of loan applications and hundreds of millions of pounds lent a year
             </li>
             <li>
-              Led projects: chat functionality in the application, centralised customer platform
+              Started and led the centralised customer platform, leading two engineers: one service for customer data that was siloed in teams' own databases, Salesforce, spreadsheets and email. Built API-first, then added events over SQS so other teams could migrate piece by piece after our team's single cutover
+            </li>
+            <li>
+              Led the internal chat for loan applications: debt finance directors, credit control and legal discuss an application in contextual channels created on demand (GetStream, WebSockets), replacing threads scattered across email, Jira and Slack
+            </li>
+            <li>
+              Tech used: Python, FastAPI, TypeScript, React, AWS (SQS), GitHub Actions for deployments. Team-owned infrastructure in Terraform: wrote the modules for new services, tested in per-engineer sandbox environments
             </li>
             <li>
 	      AI champion: planned and hosted a hands-on workshop where 20 engineers built a simple coding agent harness using MCP on the Claude Desktop app, before such harnesses were widely available outside the Claude Code CLI
@@ -452,10 +480,7 @@ li {
               Contract work at startups including Argus (YC-backed fintech startup), Foundy (startup marketplace) and others
             </li>
             <li>
-              Design and develop a service for importing and keeping up-to-date securities from S&amp;P - over 6 million rows with milliseconds latency using redis and gin trigram indexes on PostgreSQL
-            </li>
-            <li>
-              Many other features, large refactors, bug fixes to increase velocity
+              Designed and built security search and autocomplete at Argus: a service that imports over 6 million securities from S&amp;P and keeps them up to date, answering lookups in under 100 ms using Redis and GIN trigram indexes on PostgreSQL
             </li>
           </ul>
         </td>
@@ -465,16 +490,13 @@ li {
         <td class="info-section-answer"><b>Senior Software Engineer</b>, <a href="https://rasa.com" target="_blank" rel="noopener">Rasa</a>, London, UK (role ended in company layoffs)<br>
           <ul>
             <li>
-              Develop features and improvements to open-source chatbot framework utilizing machine learning
+              Develop features and improvements to an open-source chatbot framework utilizing machine learning (20k+ GitHub stars)
             </li>
             <li>
               Add support for more advanced configuration for machine learning model creation, using graph recipes
             </li>
             <li>
-              Write scope and implementation proposal docs for multi variant bot features, divide work and create tickets
-            </li>
-            <li>
-              Use Python 3, GCP, SQLite, Redis, Sanic
+              Tech used: Python 3, GCP, SQLite, Redis, Sanic
             </li>
           </ul>
         </td>
@@ -484,16 +506,19 @@ li {
         <td class="info-section-answer"><b>Senior Software Engineer</b>, <a href="https://plentific.com" target="_blank" rel="noopener">Plentific</a>, London, UK<br>
           <ul>
             <li>
-              Work with Python 3, AWS, ReactJS, PostgreSQL, Redis, Django
+              Worked on splitting FindAPro, the Django monolith, into Python microservices on AWS, among them Accounts, Payments and Tasks. Services started on REST APIs and moved to event-based communication over SNS, SQS and Celery
             </li>
             <li>
-              Develop microservices, primarily using Python on AWS
+              Ran the services on Kubernetes (EKS), writing the Helm charts for the ones I built
             </li>
             <li>
-              Create Lambda@Edge project for image optimization, and work on various Django projects
+              Created a Lambda@Edge image optimisation service: images that took a few seconds to load on slow connections loaded in a few hundred milliseconds
             </li>
             <li>
-              Conduct interviews, set up office in other countries, line manage and mentor engineers
+              Set up the engineering office in Turkey and hired its first 4 engineers; line managed and mentored 2 junior engineers
+            </li>
+            <li>
+              Tech used: Python 3, Django, React, PostgreSQL, Redis, AWS
             </li>
           </ul>
         </td>
@@ -503,16 +528,10 @@ li {
         <td class="info-section-answer"><b>Software Engineer</b>, <a href="https://www.skyscanner.net/" target="_blank" rel="noopener">Skyscanner</a>, Edinburgh, UK<br>
           <ul>
             <li>
-              Implement async data pipeline replacing a manual and error prone process for updating hotel data, reducing run time from days to hours
+              Implement async data pipeline replacing a manual and error prone process for updating data on hundreds of thousands of hotels, reducing run time from days to hours
             </li>
             <li>
-              Document, train and give talks to various teams on different hotels projects
-            </li>
-            <li>
-              Development on the cloud: use AWS services such as S3, ECS, ECR, Lambda, SQS, CloudFormation
-            </li>
-            <li>
-              Use Python 3, Celery, Docker, Kafka, ElasticSearch stack (kibana, logstash etc.)
+              Tech used: Python 3, Celery, Docker, Kafka, Elasticsearch, AWS (S3, ECS, Lambda, SQS, CloudFormation)
             </li>
           </ul>
         </td>
@@ -531,36 +550,19 @@ li {
         </td>
     </tr>
     <tr>
-        <td data-label="06/2013 – 03/2014">06/2013 – 03/2014</td>
-        <td class="info-section-answer"><b>Web Developer</b>, <a href="https://www.redbeacon.com" target="_blank" rel="noopener">Redbeacon</a>, Istanbul (Remote work)<br>
-        <ul>
-          <li>
-            Work remotely as full stack engineer at a Silicon Valley startup
-          </li>
+        <td data-label="2009 – 2014">2009 – 2014</td>
+        <td class="info-section-answer"><b>Earlier roles</b><br>
+          <ul>
+            <li>
+              Web Developer, <a href="https://www.redbeacon.com" target="_blank" rel="noopener">Redbeacon</a> (06/2013 – 03/2014, remote): full stack engineer at a Silicon Valley startup
+            </li>
+            <li>
+              Web Developer, <a href="https://www.markafoni.com" target="_blank" rel="noopener">Markafoni</a>, Istanbul (09/2011 – 03/2013): rewrote the web app for one of the largest e-commerce websites in Turkey
+            </li>
+            <li>
+              Web Developer, <a href="https://www.jotform.com/" target="_blank" rel="noopener">JotForm</a>, Ankara (08/2009 – 08/2010): system administration and web development for a global startup
+            </li>
           </ul>
-        </td>
-    </tr>
-    <tr>
-      <td data-label="09/2011 – 03/2013">09/2011 – 03/2013</td>
-      <td class="info-section-answer">
-        <b>Web Developer</b>,
-        <a href="https://www.markafoni.com" target="_blank" rel="noopener">Markafoni</a>,
-        Istanbul, Turkey<br>
-        <ul>
-          <li>
-            Rewrite web app for one of the largest e-commerce websites in Turkey
-          </li>
-        </ul>
-      </td>
-    </tr>
-    <tr>
-        <td data-label="08/2009 – 08/2010">08/2009 – 08/2010</td>
-        <td class="info-section-answer"><b>Web Developer</b>, <a href="https://www.jotform.com/" target="_blank" rel="noopener">JotForm</a>, Ankara, Turkey<br>
-        <ul>
-          <li>
-            System administration and web development for a global startup
-          </li>
-        </ul>
         </td>
     </tr>
     <tr>
@@ -568,13 +570,8 @@ li {
         <td class="info-section-title">Education</td>
     </tr>
     <tr>
-        <td data-label="2006–2009">2006–2009</td>
-        <td class="info-section-answer"><b>M.Sc. in Computer Engineering</b>, <a href="https://metu.edu" target="_blank" rel="noopener">Middle East Technical University</a>, <a href="https://www.ceng.metu.edu.tr/" target="_blank" rel="noopener">Department of Computer Engineering</a>, Ankara, Turkey<br>
-        </td>
-    </tr>
-    <tr>
-        <td data-label="2002–2006">2002–2006</td>
-        <td class="info-section-answer"><b>B.Sc. in Computer Engineering</b>, <a href="https://metu.edu" target="_blank" rel="noopener">Middle East Technical University</a>, <a href="https://www.ceng.metu.edu.tr/" target="_blank" rel="noopener">Department of Computer Engineering</a>, Ankara, Turkey<br>
+        <td data-label="2002–2009">2002–2009</td>
+        <td class="info-section-answer"><b>M.Sc. and B.Sc. in Computer Engineering</b>, <a href="https://metu.edu" target="_blank" rel="noopener">Middle East Technical University</a>, Ankara, Turkey<br>
         </td>
     </tr>
     <tr>
@@ -586,13 +583,10 @@ li {
         <td class="info-section-answer">
           <ul>
             <li>
-              <a href="https://www.youtube.com/@whathepainting" target="_blank" rel="noopener">What the Painting</a>: a YouTube channel explaining art, with videos generated end-to-end by an agentic pipeline I built.
+              <a href="https://www.youtube.com/@whathepainting" target="_blank" rel="noopener">What the Painting</a>: a YouTube channel explaining art. Its 20 videos were generated end-to-end, at under a dollar each, by an agentic pipeline I built as a Claude Code skill: it researches the artwork with cited sources, stops for my approval of the script before spending on audio, then generates narration and music (ElevenLabs) and renders the video.
             </li>
             <li>
-              <a href="https://tayfunsen.com/turkish-war-of-independence/">Turkish War of Independence</a>: an animated 3D relief map of Anatolia following the war of 1918–1923 (ThreeJS), with narration (ElevenLabs).
-            </li>
-            <li>
-              <a href="https://tayfunsen.com/konstantinopolis/">Constantinople</a>: a tour of the Queen of Cities and its landmarks in 3D (ThreeJS).
+              Narrated 3D history maps in Three.js: <a href="https://tayfunsen.com/turkish-war-of-independence/">Turkish War of Independence</a> and <a href="https://tayfunsen.com/konstantinopolis/">Constantinople</a>.
             </li>
           </ul>
         </td>
@@ -609,9 +603,6 @@ li {
             </li>
             <li>
               Contributions to chatbot framework Rasa (e.g. <a href="https://github.com/RasaHQ/rasa/pull/10641" target="_blank" rel="noopener">adding the recipe feature</a>)
-            </li>
-            <li>
-              Add SSL support to django-extension's runserver_plus (<a href="https://github.com/django-extensions/django-extensions/pull/289/files" target="_blank" rel="noopener">PR1</a>, <a href="https://github.com/django-extensions/django-extensions/pull/292/files" target="_blank" rel="noopener">PR2</a>)
             </li>
           </ul>
         </td>
