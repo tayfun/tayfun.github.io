@@ -144,6 +144,11 @@ education:
 # emoji icon, a short title, and a one-line blurb in the author's voice.
 # Order is the display order.
 side_projects:
+  - icon: "🖼️"
+    title: What the Painting?!
+    url: https://www.youtube.com/@whathepainting
+    blurb: >-
+      A YouTube channel explaining famous artworks in about three minutes each.
   - icon: "🏛️"
     title: Roman Mersin
     url: /roman-mersin/
@@ -199,4 +204,4 @@ open_source:
       - { text: "PR 1", url: "https://github.com/django-extensions/django-extensions/pull/289/files" }
       - { text: "PR 2", url: "https://github.com/django-extensions/django-extensions/pull/292/files" }
 
-last_updated: 2026-11
+last_updated: 2026-12
