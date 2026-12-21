@@ -144,6 +144,11 @@ education:
 # emoji icon, a short title, and a one-line blurb in the author's voice.
 # Order is the display order.
 side_projects:
+  - icon: "🎨"
+    title: Ebru
+    url: /ebru/
+    blurb: >-
+      Turkish paper marbling in the browser: drop paint on water, comb and swirl it, then save the print.
   - icon: "🖼️"
     title: What the Painting?!
     url: https://www.youtube.com/@whathepainting
