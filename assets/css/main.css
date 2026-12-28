@@ -239,10 +239,11 @@ abbr { border-bottom: 1px dotted var(--c-text-subtle); cursor: help; }
   width: 100%;
   height: 100%;
   z-index: 0;
-  /* Clicks on empty header space add a living cell at that grid position.
+  /* Clicks / drags on empty header space add living cells at that position.
      Brand/nav sit at z-index 1 above the canvas, so interactive UI
      receives clicks normally. */
   pointer-events: auto;
+  touch-action: pan-y pinch-zoom; /* sideways drags paint, vertical ones scroll */
   cursor: pointer;
   opacity: 0.55;
   image-rendering: pixelated;

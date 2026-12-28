@@ -62,6 +62,10 @@
   var hoverX = -1;          // current hover cell (grid coords), -1 = hidden
   var hoverY = -1;
   hoverEl = document.getElementById("header-gol-hover");
+  var held = null;          // cells painted by the current drag, kept alive
+  var dragId = null;        // pointerId of the active drag, null = none
+  var dragX = 0;            // last drag position (grid coords)
+  var dragY = 0;
 
   // --- Helpers ---
   function makeGrid() { return new Uint8Array(cols * rows); }
@@ -108,6 +112,11 @@
     var tmp = cur; cur = nxt; nxt = tmp;
   }
 
+  // Force the cells painted by the current drag to stay alive.
+  function applyHeld() {
+    for (var i = 0; i < held.length; i++) if (held[i]) cur[i] = 1;
+  }
+
   function liveCount() {
     var c = 0;
     for (var i = 0; i < cur.length; i++) c += cur[i];
@@ -141,10 +150,11 @@
 
   function tick() {
     step();
+    if (dragId !== null) applyHeld();
     var h = hash();
     if (h === lastHash) {
       stableCount++;
-      if (stableCount >= STABLE_LIMIT) {
+      if (stableCount >= STABLE_LIMIT && dragId === null) {
         paused = true;
         pause();
         return;
@@ -155,6 +165,7 @@
     }
     if (liveCount() < cols * rows * DEAD_THRESHOLD) {
       seedRandom();
+      if (dragId !== null) applyHeld();
       lastHash = hash();
       stableCount = 0;
     }
@@ -271,6 +282,7 @@
     rows = newRows;
     bufA = makeGrid();
     bufB = makeGrid();
+    held = makeGrid();
     cur = bufA;
     nxt = bufB;
     seedRandom();
@@ -322,39 +334,85 @@
     window.addEventListener("resize", scheduleResize);
   }
 
-  // --- Interaction: click on the header adds a living cell at the
-  // clicked grid position. The new cell is rendered with the same
-  // --c-accent fill + 0.55 canvas opacity as any other living cell, and
-  // it immediately participates in the next step (we reset the stability
-  // counter and hash, redraw, and resume the loop if it had paused).
-  canvas.addEventListener("click", function (e) {
-    if (reducedMotion) return;
-    if (!cur) return;
-    var rect = canvas.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
-    var gx = Math.floor((e.clientX - rect.left) / rect.width * cols);
-    var gy = Math.floor((e.clientY - rect.top) / rect.height * rows);
-    if (gx < 0 || gx >= cols || gy < 0 || gy >= rows) return;
-    cur[gy * cols + gx] = 1;
+  // --- Interaction: press on the header to add a living cell, or drag to
+  // paint a stroke of them. Painted cells are held alive while the button
+  // is down (see applyHeld), so the stroke doesn't evolve away mid-draw;
+  // on release they become ordinary cells and follow the usual rules.
+  function paintLine(x0, y0, x1, y1) {
+    // Bresenham: pointer events can skip cells on fast drags, so fill in
+    // everything between the last two positions. Off-grid cells are skipped.
+    var dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+    var dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+    var err = dx + dy;
+    while (true) {
+      if (x0 >= 0 && x0 < cols && y0 >= 0 && y0 < rows) held[y0 * cols + x0] = 1;
+      if (x0 === x1 && y0 === y1) break;
+      var e2 = 2 * err;
+      if (e2 >= dy) { err += dy; x0 += sx; }
+      if (e2 <= dx) { err += dx; y0 += sy; }
+    }
+    applyHeld();
     lastHash = hash();
     stableCount = 0;
     paused = false;
     draw();
     sync();
+  }
+
+  function endDrag(e) {
+    if (e.pointerId !== dragId) return;
+    dragId = null;
+    held.fill(0);
+  }
+
+  canvas.addEventListener("pointerdown", function (e) {
+    if (reducedMotion || !cur || dragId !== null || e.button !== 0) return;
+    var g = clientToGrid(e);
+    if (!g) return;
+    dragId = e.pointerId;
+    // Keep receiving moves (and the release) outside the canvas.
+    canvas.setPointerCapture(e.pointerId);
+    dragX = g[0];
+    dragY = g[1];
+    paintLine(dragX, dragY, dragX, dragY);
   });
+
+  canvas.addEventListener("pointermove", function (e) {
+    if (e.pointerId !== dragId) return;
+    var g = clientToCell(e);
+    if (!g || (g[0] === dragX && g[1] === dragY)) return;
+    paintLine(dragX, dragY, g[0], g[1]);
+    dragX = g[0];
+    dragY = g[1];
+  });
+
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+  canvas.addEventListener("lostpointercapture", endDrag);
+
+  // Don't let a drag start selecting page text.
+  canvas.addEventListener("mousedown", function (e) { e.preventDefault(); });
 
   // --- Hover preview: highlight the grid cell under the cursor so the
   // user can see which cell the next click will turn alive. The overlay
   // is a sibling <div> styled in CSS with a dashed --c-accent border; we
   // just position and size it here. Reduced motion disables the preview
   // since the simulation itself isn't running.
-  function clientToGrid(e) {
+  // Grid coords under the pointer; may be off-grid during a drag.
+  function clientToCell(e) {
     var rect = canvas.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return null;
-    var gx = Math.floor((e.clientX - rect.left) / rect.width * cols);
-    var gy = Math.floor((e.clientY - rect.top) / rect.height * rows);
-    if (gx < 0 || gx >= cols || gy < 0 || gy >= rows) return null;
-    return [gx, gy];
+    return [
+      Math.floor((e.clientX - rect.left) / rect.width * cols),
+      Math.floor((e.clientY - rect.top) / rect.height * rows)
+    ];
+  }
+
+  // Same, but null when the pointer is outside the grid.
+  function clientToGrid(e) {
+    var g = clientToCell(e);
+    if (!g || g[0] < 0 || g[0] >= cols || g[1] < 0 || g[1] >= rows) return null;
+    return g;
   }
 
   function syncHoverSize() {
