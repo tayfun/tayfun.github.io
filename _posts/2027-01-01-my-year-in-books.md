@@ -31,4 +31,6 @@ My favorite book for last year was a Turkish book, *Kuşlar Yasına Gider* by Ha
 
 This was also the year I started selling or giving away my books. I think I sold more than 100 books and gave away more than 20. I have too many books, they're overflowing what little space I have. So I built [Stock & List](https://stockandlist.com/) to help me list on both eBay & Vinted easily. My goal is to sell a few hundred books more and be left with at most 20 of my favorites that I can carry in a suitcase when I move away.
 
-Having a terrible memory, I forget most of what I read in a couple of weeks to months. "What's the use of reading then?" is a natural follow-up question. I don't have a good answer. If our understanding of neural networks is even a little correct, I hope each of these books strengthened a connection between some of the neurons. Here's to a new year of connections.
+Having a terrible memory, I forget most of what I read in a couple of weeks to months. "What's the use of reading then?" is a natural follow-up question. I don't have a good answer. If our understanding of neural networks is even a little correct, I hope each of these books strengthened a connection between some of the neurons at the least. 
+
+Here's to a new year of connections.
